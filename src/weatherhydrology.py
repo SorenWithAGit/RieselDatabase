@@ -1089,15 +1089,50 @@ class automation:
                 #         .rolling(window=7, center=True, min_periods=1)
                 #         .median()
                 # )
-                
-                flow_rate = flow_rate.drop_duplicates(subset = ["date", "time"], keep = "first")
-                ts = pd.to_datetime(flow_rate["date"].astype(str) + " " + flow_rate["time"].astype(str))
-                flow_rate.insert(0, "timestamp", ts)
 
             except Exception as e:
                 print(f"Error processing {files[f]}: {e}")
 
         # print(flow_rate)
+
+        flow_rate = flow_rate.drop_duplicates(subset = ["date", "time"], keep = "first")
+        ts = pd.to_datetime(flow_rate["date"].astype(str) + " " + flow_rate["time"].astype(str), format = "mixed")
+        flow_rate.insert(0, "timestamp", ts)
+
+        flow_rate["timestamp"] = pd.to_datetime(flow_rate["timestamp"], errors = "coerce").dt.round("5min")
+        flow_rate = (
+        flow_rate.sort_values("timestamp")
+        .drop_duplicates(subset = "timestamp" , keep="first")
+        .reset_index(drop=True)
+    )
+
+        raw_diff = flow_rate["timestamp"].diff().dt.total_seconds() / 60
+        flow_rate["schedule (min)"] = raw_diff.where(raw_diff.isin([5, 10, 15])).ffill().bfill()        
+
+        block_id = (flow_rate["schedule (min)"] != flow_rate["schedule (min)"].shift()).cumsum()
+
+        grids = []
+
+        for _, group in flow_rate.groupby(block_id):
+            step = int(group["schedule (min)"].iloc[0])
+            grids.append(
+                pd.date_range(
+                    start=group["timestamp"].iloc[0],
+                    end=group["timestamp"].iloc[-1],
+                    freq=f"{step}min"
+                )
+            )
+
+        full_index = grids[0].append(grids[1:]) if len(grids) > 1 else grids[0]
+        full_index = full_index.drop_duplicates()
+
+        flow_rate = flow_rate.set_index("timestamp").reindex(full_index)
+        flow_rate.index.name = "timestamp"
+
+        flow_rate["sampling interval (min)"] = flow_rate["schedule (min)"].ffill().astype(int)
+        flow_rate = flow_rate.drop(columns=["schedule (min)"])
+
+        flow_rate = flow_rate.reset_index()
         
         return flow_rate
 
@@ -1216,7 +1251,7 @@ class automation:
         raw_results["date"] = pd.to_datetime(raw_results["date"], format = "mixed")
         reported_results["date"] = pd.to_datetime(reported_results["date"], format = "mixed")
 
-        raw_results["time (min)"] = (raw_results["time (min)"]).astype(int)
+        raw_results["time (min)"] = (raw_results["time (min)"]).astype(float)
 
         # raw_results["sampling interval (min)"] = (raw_results["sampling interval (min)"].rolling(window=7, center=True, min_periods=1) \
         #                             .apply(lambda x: x.mode()[0] if not x.mode().empty else x.iloc[3]))
@@ -1237,7 +1272,7 @@ class automation:
     #     raw_results["sampling interval (min)"]
     # )
 
-        reported_results["time (min)"] = (reported_results["time (min)"]).astype(int)
+        reported_results["time (min)"] = (reported_results["time (min)"]).astype(float)
 
         print(raw_results[~raw_results["sampling interval (min)"].isin(allowed_intervals)])
 
