@@ -1274,7 +1274,7 @@ class automation:
 
         reported_results["time (min)"] = (reported_results["time (min)"]).astype(float)
 
-        print(raw_results[~raw_results["sampling interval (min)"].isin(allowed_intervals)])
+        # print(raw_results[~raw_results["sampling interval (min)"].isin(allowed_intervals)])
 
         # create_plots.sutron_sampling_interval(site, raw_results, smpl_int_output_folder)
 

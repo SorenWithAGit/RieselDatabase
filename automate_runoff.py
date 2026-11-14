@@ -39,12 +39,14 @@ if __name__ == "__main__":
 
              if site not in l_sites:
                 print(f"--- Filtered Data for Site with no l Q: {site} ---")
-                # print(comparisons[site])
+                print(comparisons[site]["sampling interval (min)"].unique())
+                print(comparisons[site])
 
              elif site in l_sites:
                   print(f"--- Filtered Data for Site with matching l Q: {site} ---")
-                  comparisons[site] = auto_ro.automate_l_q_check(comparisons[site])
-                #   print(comparisons[site])
+                #   comparisons[site] = auto_ro.automate_l_q_check(comparisons[site])
+                  print(comparisons[site]["sampling interval (min)"].unique())
+                  print(comparisons[site])
 
                 #   total_runoff_df = comparisons[site].groupby("date")
 
@@ -52,7 +54,7 @@ if __name__ == "__main__":
                     first_s_discharge="first",
                     last_s_discharge="last"
                     )
-                  print(f"--- First & last s Q: {site} ---")
+                #   print(f"--- First & last s Q: {site} ---")
                 #   summary_s_q_df = summary_s_q_df[(summary_s_q_df["first_s_discharge"] != float(0)) | (summary_s_q_df["last_s_discharge"] != float(0))]
                 #   print(summary_s_q_df)
 
@@ -60,7 +62,7 @@ if __name__ == "__main__":
                     first_l_discharge="first",
                     last_l_discharge="last"
                     )
-                  print(f"--- First & last l Q: {site} ---")
+                #   print(f"--- First & last l Q: {site} ---")
                 #   summary_l_q_df = summary_l_q_df[(summary_l_q_df["first_l_discharge"] != float(0)) | (summary_l_q_df["last_l_discharge"] != float(0))]
                 #   print(summary_l_q_df)
 
