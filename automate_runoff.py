@@ -9,6 +9,7 @@ os.environ["NUMEXPR_NUM_THREADS"] = "1"
 import pandas as pd
 import numpy as np
 from src import weatherhydrology as wth
+from src import calculations as cal
 import time
 from multiprocessing import Pool
 
@@ -19,66 +20,93 @@ if __name__ == "__main__":
 
     auto_ro = wth.automation
     plts = wth.create_plots
+    c_ro = cal.runoff_calculator()
 
     # sites = ["SW12"]
     sites = ["SW12", "SW17", "W1", "W6", "W10", "W12", "W13", "Y2", "Y6", "Y8", "Y10", "Y13", "Y14"]
     l_sites = ["W1", "W6", "W10", "Y2", "Y6", "Y8", "Y10"]
 
     with Pool() as pool:
-        raw_root_folder = r"I:\programming\runoff\raw_logger_files\\{site}"
-        report_root_folder = r"I:\programming\runoff\daren_reported_runoff\\{site}"
+      raw_root_folder = r"I:\programming\runoff\raw_logger_files\\{site}"
+      report_root_folder = r"I:\programming\runoff\daren_reported_runoff\\{site}"
 
-        comparison_args = raw_args = [(site, raw_root_folder, report_root_folder) for site in sites]
-        comparison_results = pool.starmap(auto_ro.automate_runoff_comparison, comparison_args)
+      comparison_args = raw_args = [(site, raw_root_folder, report_root_folder) for site in sites]
+      comparison_results = pool.starmap(auto_ro.automate_runoff_comparison, comparison_args)
 
     comparisons = {site: [] for site in sites}
 
+
     for site, comparison in zip(sites, comparison_results):
-             comparisons[site] = comparison
+      comparisons[site] = comparison
+
+      if site not in l_sites:
+        print(f"--- Filtered Data for Site with no l Q: {site} ---")
+        print(comparisons[site]["sampling interval (min)"].unique())
+        print(comparisons[site])
+
+      elif site in l_sites:
+          print(f"--- Filtered Data for Site with matching l Q: {site} ---")
+        #   comparisons[site] = auto_ro.automate_l_q_check(comparisons[site])
+          print(comparisons[site]["sampling interval (min)"].unique())
+          print(comparisons[site])
 
 
-             if site not in l_sites:
-                print(f"--- Filtered Data for Site with no l Q: {site} ---")
-                print(comparisons[site]["sampling interval (min)"].unique())
-                print(comparisons[site])
+        #   total_runoff_df = comparisons[site].groupby("date")
 
-             elif site in l_sites:
-                  print(f"--- Filtered Data for Site with matching l Q: {site} ---")
-                #   comparisons[site] = auto_ro.automate_l_q_check(comparisons[site])
-                  print(comparisons[site]["sampling interval (min)"].unique())
-                  print(comparisons[site])
+          summary_s_q_df = comparisons[site].groupby("date")["raw s discharge rate (cfs)"].agg(
+            first_s_discharge="first",
+            last_s_discharge="last"
+            )
+        #   print(f"--- First & last s Q: {site} ---")
+        #   summary_s_q_df = summary_s_q_df[(summary_s_q_df["first_s_discharge"] != float(0)) | (summary_s_q_df["last_s_discharge"] != float(0))]
+        #   print(summary_s_q_df)
 
-                #   total_runoff_df = comparisons[site].groupby("date")
+          summary_l_q_df = comparisons[site].groupby("date")["raw l discharge rate (cfs)"].agg(
+            first_l_discharge="first",
+            last_l_discharge="last"
+            )
+        #   print(f"--- First & last l Q: {site} ---")
+        #   summary_l_q_df = summary_l_q_df[(summary_l_q_df["first_l_discharge"] != float(0)) | (summary_l_q_df["last_l_discharge"] != float(0))]
+        #   print(summary_l_q_df)
 
-                  summary_s_q_df = comparisons[site].groupby("date")["raw s discharge rate (cfs)"].agg(
-                    first_s_discharge="first",
-                    last_s_discharge="last"
-                    )
-                #   print(f"--- First & last s Q: {site} ---")
-                #   summary_s_q_df = summary_s_q_df[(summary_s_q_df["first_s_discharge"] != float(0)) | (summary_s_q_df["last_s_discharge"] != float(0))]
-                #   print(summary_s_q_df)
-
-                  summary_l_q_df = comparisons[site].groupby("date")["raw l discharge rate (cfs)"].agg(
-                    first_l_discharge="first",
-                    last_l_discharge="last"
-                    )
-                #   print(f"--- First & last l Q: {site} ---")
-                #   summary_l_q_df = summary_l_q_df[(summary_l_q_df["first_l_discharge"] != float(0)) | (summary_l_q_df["last_l_discharge"] != float(0))]
-                #   print(summary_l_q_df)
-
-                #   output = r"I:\programming\runoff\scatter_plots\daren_l_Q"
-                #   plts.runoff_comparison(site, comparisons[site], output)
+        #   output = r"I:\programming\runoff\scatter_plots\daren_l_Q"
+        #   plts.runoff_comparison(site, comparisons[site], output)
 
 
-                #   save_path = r"I:\programming\runoff\box_plots\daren_l_Q"
-                #   plts.first_last_s_box(site, summary_s_q_df, save_path)
+        #   save_path = r"I:\programming\runoff\box_plots\daren_l_Q"
+        #   plts.first_last_s_box(site, summary_s_q_df, save_path)
 
-                #   save_path = r"I:\programming\runoff\scatter_plots\daren_l_Q"
-                #   plts.first_last_l_q_scatter(site, summary_l_q_df, save_path)
-                #   plts.first_last_s_q_scatter(site, summary_s_q_df, save_path)
+        #   save_path = r"I:\programming\runoff\scatter_plots\daren_l_Q"
+        #   plts.first_last_l_q_scatter(site, summary_l_q_df, save_path)
+        #   plts.first_last_s_q_scatter(site, summary_s_q_df, save_path)
 
-                #   save_path = r"I:\programming\runoff\box_plots\daren_l_Q"
-                #   plts.first_last_q_box(site, summary_l_q_df, save_path)
+        #   save_path = r"I:\programming\runoff\box_plots\daren_l_Q"
+        #   plts.first_last_q_box(site, summary_l_q_df, save_path)
+
+    for site, comparison in zip(sites, comparison_results):
+          comparisons[site] = comparison
+          ro_df = comparisons[site].copy()
+          ro_df = ro_df.loc[:, ["site", "timestamp", "date", "sampling interval (min)", "raw s level (ft)", "raw l level (ft)",
+                              "raw_index", "raw_file_name", "raw_line_num",
+                              "raw s discharge rate (cfs)", "raw l discharge rate (cfs)"]]
+
+          ro_df["s runoff (mm)"] = c_ro.s_runoff_mm(ro_df["sampling interval (min)"], ro_df["raw s discharge rate (cfs)"], site)
+          ro_df["s runoff (in)"] = ro_df["s runoff (mm)"] / 25.4
+          ro_df["l runoff (mm)"] = c_ro.l_runoff_mm(ro_df["sampling interval (min)"], ro_df["raw l discharge rate (cfs)"], site)
+          ro_df["l runoff (in)"] = ro_df["l runoff (mm)"] / 25.4
+
+          ro_df["timestamp"] = pd.to_datetime(ro_df["timestamp"], format = "mixed")
+          ro_df = ro_df.set_index("timestamp")
+          ro_df.index.name = "timestamp"
+
+          ro_daily = (
+             ro_df.groupby("site")[["s runoff (mm)", "s runoff (in)", "l runoff (mm)", "l runoff (in)"]]
+             .resample("D")
+             .sum()
+             .reset_index()
+          )
+          print(site)
+          print(ro_daily)
 
 
 #          merged_dat = merges[site]
