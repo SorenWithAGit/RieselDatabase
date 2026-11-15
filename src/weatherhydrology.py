@@ -1049,13 +1049,13 @@ class automation:
         
         flow_rate = pd.DataFrame(columns=[
             "file_name", "line_num", "site", "date", "time", "time (min)", "sampling interval (min)", "s level (ft)", "l level (ft)", 
-            "discharge rate (cfs)", "runoff rate (in/hr)", "raw runoff (mm)", "raw runoff (in)",  
-            "l discharge rate (cfs)", "l runoff rate (in/hr)", "l raw runoff (mm)", "l raw runoff (in)", "fn_proc_block"
+            "discharge rate (cfs)", "runoff rate (in/hr)",  
+            "l discharge rate (cfs)", "l runoff rate (in/hr)", "fn_proc_block"
         ]).astype({
             "file_name" : "str", "line_num" : "int", "site": "str", "date": "datetime64[ns]", "time": "datetime64[ns]", "time (min)": "float",
             "sampling interval (min)" : "int", "s level (ft)": "float", "l level (ft)": "float", "discharge rate (cfs)": "float",
-            "runoff rate (in/hr)": "float", "raw runoff (mm)": "float", "raw runoff (in)": "float",
-            "l discharge rate (cfs)" : "float", "l runoff rate (in/hr)" : "float", "l raw runoff (mm)" : "float", "l raw runoff (in)" : "float", "fn_proc_block" : "str"
+            "runoff rate (in/hr)": "float",
+            "l discharge rate (cfs)" : "float", "l runoff rate (in/hr)" : "float", "fn_proc_block" : "str"
         })
 
         file_paths = glob.glob(root_folder + "//" + "*.dat")
@@ -1075,9 +1075,6 @@ class automation:
                 flow_calculator.set_index("datetime", inplace=True)
 
                 flow_calculator.insert(0, "file_name", files[f])
-
-                flow_calculator["raw runoff (in)"] = flow_calculator["raw runoff (mm)"] / 25.4
-                flow_calculator["l raw runoff (in)"] = flow_calculator["l raw runoff (mm)"] / 25.4
                 # print(flow_calculator)
                 flow_rate = pd.concat([flow_rate, flow_calculator], ignore_index=True)
                 flow_rate["date"] = pd.to_datetime(flow_rate["date"], format = "mixed")
@@ -1176,8 +1173,8 @@ class automation:
         raw_dat = raw_dat_chunk.copy()
 
         target_cols = [
-        "discharge rate (cfs)", "runoff rate (in/hr)", "raw runoff (mm)", "raw runoff (in)",  
-        "l discharge rate (cfs)", "l runoff rate (in/hr)", "l raw runoff (mm)", "l raw runoff (in)"
+        "discharge rate (cfs)", "runoff rate (in/hr)",  
+        "l discharge rate (cfs)", "l runoff rate (in/hr)"
         ]
 
         f_cols = [c for c in target_cols if c in raw_dat.columns]
@@ -1197,7 +1194,8 @@ class automation:
 
         merged_dat = pd.merge(
             report_dat[["report_index", "file_name", "line_num", "site", "date", "time (min)", "flow (cfs)"]],
-            raw_dat[["timestamp", "date", "time (min)", "sampling interval (min)", "raw_index", "file_name", "line_num", "s level (ft)", "l level (ft)", "discharge rate (cfs)", "l discharge rate (cfs)"]],
+            raw_dat[["timestamp", "date", "time (min)", "sampling interval (min)", "raw_index", "file_name", \
+                     "line_num", "s level (ft)", "l level (ft)", "discharge rate (cfs)", "l discharge rate (cfs)"]],
             on = ["date", "time (min)"],
             how = "inner"
         )
