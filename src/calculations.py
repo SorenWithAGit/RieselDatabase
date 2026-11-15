@@ -188,6 +188,16 @@ class runoff_calculator():
                 
                 return df
 
+        def s_runoff_mm(self, sampling_interval, s_discharge_rate, site):
+                s_q = ((s_discharge_rate*self.in_per_ft*self.mm_per_in*(sampling_interval*self.s_per_min))/ \
+                       (self.field_constants["area (ac)"][site]*self.ft2_per_acre))
+                return s_q
+
+        def l_runoff_mm(self, sampling_interval, l_discharge_rate, site):
+                l_q = ((l_discharge_rate*self.in_per_ft*self.mm_per_in*(sampling_interval*self.s_per_min))/ \
+                                       (self.field_constants["area (ac)"][site]*self.ft2_per_acre))
+                return l_q
+
         def calculate_level(self, discharge_rate, site):
                 t_interval = self.field_constants["sampling interval"][site]
                 multiplier_list = self.field_constants["flow constants"][site]
