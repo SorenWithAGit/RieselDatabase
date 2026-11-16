@@ -35,6 +35,8 @@ if __name__ == "__main__":
 
     comparisons = {site: [] for site in sites}
 
+    daily_ro = []
+
 
     for site, comparison in zip(sites, comparison_results):
       comparisons[site] = comparison
@@ -105,8 +107,17 @@ if __name__ == "__main__":
              .sum()
              .reset_index()
           )
+
+          daily_ro.append(ro_daily)
+
           print(site)
           print(ro_daily)
+
+
+    with pd.ExcelWriter(r"I:\programming\runoff\raw_logger_files\daily_s_l_runoff.xlsx") as writer:
+      for i, ro in enumerate(daily_ro):
+          dataframe = ro
+          dataframe.to_excel(writer, sheet_name = sites[i], index = False)
 
 
 #          merged_dat = merges[site]
@@ -202,10 +213,7 @@ if __name__ == "__main__":
 
 
 
-# with pd.ExcelWriter(r"I:\programming\runoff\raw_logger_files\daily_runoff.xlsx") as writer:
-#     for i, site in enumerate(dataframes):
-#         dataframe = dataframes[site]
-#         dataframe.to_excel(writer, sheet_name = site, index = False)
+
 
 
 
