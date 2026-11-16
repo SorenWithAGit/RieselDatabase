@@ -73,7 +73,7 @@ for s, df in enumerate(daily_ro):
     # else:
     #     plt.show()
 
-with pd.ExcelWriter(r"I:\programming\runoff\raw_logger_files\daily_runoff_comparison2.xlsx") as writer:
-    for i, ro in enumerate(comparison):
-        dataframe = ro
-        dataframe.to_excel(writer, sheet_name = sites[i], index = False)
+# with pd.ExcelWriter(r"I:\programming\runoff\raw_logger_files\daily_runoff_comparison.xlsx") as writer:
+#     for i, ro in enumerate(comparison):
+#         dataframe = ro
+#         dataframe.to_excel(writer, sheet_name = sites[i], index = False)

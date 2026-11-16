@@ -113,11 +113,11 @@ if __name__ == "__main__":
           print(site)
           print(ro_daily)
 
-
-    with pd.ExcelWriter(r"I:\programming\runoff\raw_logger_files\daily_s_l_runoff.xlsx") as writer:
-      for i, ro in enumerate(daily_ro):
-          dataframe = ro
-          dataframe.to_excel(writer, sheet_name = sites[i], index = False)
+       
+    # with pd.ExcelWriter(r"I:\programming\runoff\raw_logger_files\daily_s_l_runoff.xlsx") as writer:
+    #   for i, ro in enumerate(daily_ro):
+    #       dataframe = ro
+    #       dataframe.to_excel(writer, sheet_name = sites[i], index = False)
 
 
 #          merged_dat = merges[site]
