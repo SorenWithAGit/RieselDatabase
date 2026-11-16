@@ -1,0 +1,8 @@
+{
+    "terminal.integrated.env.windows": {
+        "PYTHONPATH": "I:\\programming\\python\\riesel_DB"
+    },
+    "python.analysis.extraPaths": [
+        "I:\\programming\\python\\riesel_DB"
+    ]
+}

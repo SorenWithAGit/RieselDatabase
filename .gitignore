@@ -4,3 +4,4 @@ Riesel Database.sqlite
 combined_boxplots.png
 test.py
 add_field_folders.py
+.env
