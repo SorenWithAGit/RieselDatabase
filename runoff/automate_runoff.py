@@ -26,6 +26,8 @@ if __name__ == "__main__":
     sites = ["SW12", "SW17", "W1", "W6", "W10", "W12", "W13", "Y2", "Y6", "Y8", "Y10", "Y13", "Y14"]
     l_sites = ["W1", "W6", "W10", "Y2", "Y6", "Y8", "Y10"]
 
+### Read raw data, perform calculations, read reported data, merge
+
     with Pool() as pool:
       raw_root_folder = r"I:\programming\runoff\raw_logger_files\\{site}"
       report_root_folder = r"I:\programming\runoff\daren_reported_runoff\\{site}"
@@ -37,36 +39,37 @@ if __name__ == "__main__":
 
     daily_ro = []
 
+### Comparison filters & plots
 
     for site, comparison in zip(sites, comparison_results):
       comparisons[site] = comparison
 
-      if site not in l_sites:
-        print(f"--- Filtered Data for Site with no l Q: {site} ---")
-        print(comparisons[site]["sampling interval (min)"].unique())
-        print(comparisons[site])
+      # if site not in l_sites:
+      #   print(f"--- Filtered Data for Site with no l Q: {site} ---")
+      #   print(comparisons[site]["sampling interval (min)"].unique())
+      #   print(comparisons[site])
 
-      elif site in l_sites:
-          print(f"--- Filtered Data for Site with matching l Q: {site} ---")
-        #   comparisons[site] = auto_ro.automate_l_q_check(comparisons[site])
-          print(comparisons[site]["sampling interval (min)"].unique())
-          print(comparisons[site])
+      # elif site in l_sites:
+      #     print(f"--- Filtered Data for Site with matching l Q: {site} ---")
+      #   #   comparisons[site] = auto_ro.automate_l_q_check(comparisons[site])
+      #     print(comparisons[site]["sampling interval (min)"].unique())
+      #     print(comparisons[site])
 
 
         #   total_runoff_df = comparisons[site].groupby("date")
 
-          summary_s_q_df = comparisons[site].groupby("date")["raw s discharge rate (cfs)"].agg(
-            first_s_discharge="first",
-            last_s_discharge="last"
-            )
+          # summary_s_q_df = comparisons[site].groupby("date")["raw s discharge rate (cfs)"].agg(
+          #   first_s_discharge="first",
+          #   last_s_discharge="last"
+          #   )
         #   print(f"--- First & last s Q: {site} ---")
         #   summary_s_q_df = summary_s_q_df[(summary_s_q_df["first_s_discharge"] != float(0)) | (summary_s_q_df["last_s_discharge"] != float(0))]
         #   print(summary_s_q_df)
 
-          summary_l_q_df = comparisons[site].groupby("date")["raw l discharge rate (cfs)"].agg(
-            first_l_discharge="first",
-            last_l_discharge="last"
-            )
+          # summary_l_q_df = comparisons[site].groupby("date")["raw l discharge rate (cfs)"].agg(
+          #   first_l_discharge="first",
+          #   last_l_discharge="last"
+          #   )
         #   print(f"--- First & last l Q: {site} ---")
         #   summary_l_q_df = summary_l_q_df[(summary_l_q_df["first_l_discharge"] != float(0)) | (summary_l_q_df["last_l_discharge"] != float(0))]
         #   print(summary_l_q_df)
@@ -85,33 +88,99 @@ if __name__ == "__main__":
         #   save_path = r"I:\programming\runoff\box_plots\daren_l_Q"
         #   plts.first_last_q_box(site, summary_l_q_df, save_path)
 
-    for site, comparison in zip(sites, comparison_results):
-          comparisons[site] = comparison
-          ro_df = comparisons[site].copy()
-          ro_df = ro_df.loc[:, ["site", "timestamp", "date", "sampling interval (min)", "raw s level (ft)", "raw l level (ft)",
-                              "raw_index", "raw_file_name", "raw_line_num",
-                              "raw s discharge rate (cfs)", "raw l discharge rate (cfs)"]]
+### Daily Runoff
 
-          ro_df["s runoff (mm)"] = c_ro.s_runoff_mm(ro_df["sampling interval (min)"], ro_df["raw s discharge rate (cfs)"], site)
-          ro_df["s runoff (in)"] = ro_df["s runoff (mm)"] / 25.4
-          ro_df["l runoff (mm)"] = c_ro.l_runoff_mm(ro_df["sampling interval (min)"], ro_df["raw l discharge rate (cfs)"], site)
-          ro_df["l runoff (in)"] = ro_df["l runoff (mm)"] / 25.4
+    # for site, comparison in zip(sites, comparison_results):
+    #       # comparisons[site] = comparison
+    #       ro_df = comparisons[site].copy()
+    #       ro_df = ro_df.loc[:, ["site", "timestamp", "date", "sampling interval (min)", "raw s level (ft)", "raw l level (ft)",
+    #                           "raw_index", "raw_file_name", "raw_line_num",
+    #                           "raw s discharge rate (cfs)", "raw l discharge rate (cfs)"]]
 
-          ro_df["timestamp"] = pd.to_datetime(ro_df["timestamp"], format = "mixed")
-          ro_df = ro_df.set_index("timestamp")
-          ro_df.index.name = "timestamp"
+    #       ro_df["s runoff (mm)"] = c_ro.s_runoff_mm(ro_df["sampling interval (min)"], ro_df["raw s discharge rate (cfs)"], site)
+    #       ro_df["s runoff (in)"] = ro_df["s runoff (mm)"] / 25.4
+    #       ro_df["l runoff (mm)"] = c_ro.l_runoff_mm(ro_df["sampling interval (min)"], ro_df["raw l discharge rate (cfs)"], site)
+    #       ro_df["l runoff (in)"] = ro_df["l runoff (mm)"] / 25.4
 
-          ro_daily = (
-             ro_df.groupby("site")[["s runoff (mm)", "s runoff (in)", "l runoff (mm)", "l runoff (in)"]]
-             .resample("D")
-             .sum()
-             .reset_index()
-          )
+    #       ro_df["timestamp"] = pd.to_datetime(ro_df["timestamp"], format = "mixed")
+    #       ro_df = ro_df.set_index("timestamp")
+    #       ro_df.index.name = "timestamp"
 
-          daily_ro.append(ro_daily)
+    #       ro_daily = (
+    #          ro_df.groupby("site")[["s runoff (mm)", "s runoff (in)", "l runoff (mm)", "l runoff (in)"]]
+    #          .resample("D")
+    #          .sum()
+    #          .reset_index()
+    #       )
 
-          print(site)
-          print(ro_daily)
+    #       daily_ro.append(ro_daily)
+
+          # print(site)
+          # print(ro_daily)
+
+          # if site == "SW12":
+          #    desired_date = comparisons[site][
+          #    (comparisons[site]["date"] == "2016-4-17") & \
+          #     (comparisons[site]["daren flow (cfs)"].astype(float) != comparisons[site]["raw s discharge rate (cfs)"]).astype(float)]
+          #    print("SW12: 4/17/2016")
+          #    print(desired_date)
+
+  ### Count all level range parameters
+
+    lvl_checks = {
+        "SW12": [0.3, 0.6, 1.1, 2.99, 2.99],
+        "SW17": [0.3, 0.6, 1.5, 1.5],
+        "W1":   [0.399, 0.699, 0.699],
+        "W6":   [0.219, 0.219],
+        "W10":  [0.219, 0.219],
+        "W12":  [0.1, 0.5, 0.5],
+        "W13":  [0.1, 0.5, 0.5],
+        "Y2":   [0.65, 0.9, 0.9],
+        "Y6":   [0.249, 0.499, 0.499],
+        "Y8":   [0.219, 0.219],
+        "Y10":  [0.219, 0.219],
+        "Y13":  [0.2, 0.6, 0.6],
+        "Y14":  [0.6, 0.6]
+    }
+
+    for site in sites:
+        print(f"--- {site} ---")
+        
+        # Deduplicate columns once per site
+        df = comparisons[site].loc[:, ~comparisons[site].columns.duplicated()]
+        
+        # Force "raw s level (ft)" to a single 1D Series (handles MultiIndex/sub-columns)
+        level_col = df["raw s level (ft)"]
+        if isinstance(level_col, pd.DataFrame):
+            level_col = level_col.iloc[:, 0]
+            
+        # Create sorted unique thresholds with -inf and +inf outer bounds
+        unique_thresholds = sorted(set(lvl_checks[site]))
+        bins = [-np.inf] + unique_thresholds + [np.inf]
+        
+        # 1. Count values in every bracket without double-counting endpoints [low, high)
+        for low, high in zip(bins, bins[1:]):
+            count = level_col.between(low, high, inclusive="left").sum()
+            print(f"  Range [{low}, {high}): {count} values")
+            
+        # 2. Check l_sites and print flow comparison stats
+        if site not in l_sites:
+            print(f"{site} No l well")
+        else:
+            flow1 = df["daren flow (cfs)"].iloc[:, 0] if isinstance(df["daren flow (cfs)"], pd.DataFrame) else df["daren flow (cfs)"]
+            flow2 = df["raw l discharge rate (cfs)"].iloc[:, 0] if isinstance(df["raw l discharge rate (cfs)"], pd.DataFrame) else df["raw l discharge rate (cfs)"]
+            
+            total = (flow1.astype(float) != 0).sum()
+            l_q_count = (flow1.astype(float) == flow2.astype(float)).sum()
+            percent = (l_q_count / total) * 100
+            print(f"{site} # of l well calculations: {l_q_count} out of {total}, {percent:.2f}%")
+
+### Print Individual Wiers and Dates
+
+    print(comparisons["SW12"][comparisons["SW12"]["date"] == "2016-5-17"])
+
+
+
 
        
     # with pd.ExcelWriter(r"I:\programming\runoff\raw_logger_files\daily_s_l_runoff.xlsx") as writer:
