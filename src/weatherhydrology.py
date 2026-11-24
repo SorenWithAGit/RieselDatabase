@@ -1179,15 +1179,15 @@ class automation:
 
         f_cols = [c for c in target_cols if c in raw_dat.columns]
 
-        raw_dat = raw_dat[(raw_dat[f_cols]).notna().any(axis=1)].round(4)
+        raw_dat[f_cols] = raw_dat[f_cols].round(4)
 
         report_dat = report_dat_chunk.copy()
 
         raw_dat["date"] = pd.to_datetime(raw_dat["date"], format = "mixed")
         report_dat["date"] = pd.to_datetime(report_dat["date"], format = "mixed")
 
-        raw_dat["time (min)"] = (raw_dat["time (min)"]).astype(int)
-        report_dat["time (min)"] = (report_dat["time (min)"]).astype(int)
+        raw_dat["time (min)"] = (raw_dat["time (min)"]).astype(float)
+        report_dat["time (min)"] = (report_dat["time (min)"]).astype(float)
 
         raw_dat["raw_index"] = raw_dat.index
         report_dat["report_index"] = report_dat.index

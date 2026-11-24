@@ -167,13 +167,13 @@ class runoff_calculator():
                 # Create flow calculator values
                 df["discharge rate (cfs)"] = (clean_series**matched_exponents) * matched_multipliers
 
-                df["runoff rate (in/hr)"] = ((df["discharge rate (cfs)"]*self.in_per_ft*self.s_per_hr)/(self.field_constants["area (ac)"][site]*self.ft2_per_acre))
+                # df["runoff rate (in/hr)"] = ((df["discharge rate (cfs)"]*self.in_per_ft*self.s_per_hr)/(self.field_constants["area (ac)"][site]*self.ft2_per_acre))
 
-                df["raw runoff (mm)"] = ((df["discharge rate (cfs)"]*self.in_per_ft*self.mm_per_in*(t_interval*self.s_per_min))/(self.field_constants["area (ac)"][site]*self.ft2_per_acre))
+                # df["raw runoff (mm)"] = ((df["discharge rate (cfs)"]*self.in_per_ft*self.mm_per_in*(t_interval*self.s_per_min))/(self.field_constants["area (ac)"][site]*self.ft2_per_acre))
 
                 df["l discharge rate (cfs)"] = (clean_l_series**l_exponent) * l_multiplier
-                df["l runoff rate (in/hr)"] = ((df["l discharge rate (cfs)"]*self.in_per_ft*self.s_per_hr)/(self.field_constants["area (ac)"][site]*self.ft2_per_acre))
-                df["l raw runoff (mm)"] = ((df["l discharge rate (cfs)"]*self.in_per_ft*self.mm_per_in*(t_interval*self.s_per_min))/(self.field_constants["area (ac)"][site]*self.ft2_per_acre))
+                # df["l runoff rate (in/hr)"] = ((df["l discharge rate (cfs)"]*self.in_per_ft*self.s_per_hr)/(self.field_constants["area (ac)"][site]*self.ft2_per_acre))
+                # df["l raw runoff (mm)"] = ((df["l discharge rate (cfs)"]*self.in_per_ft*self.mm_per_in*(t_interval*self.s_per_min))/(self.field_constants["area (ac)"][site]*self.ft2_per_acre))
 
                 # if df["l level (ft)"] != np.nan:
                 #         print(df["l level (ft)"])

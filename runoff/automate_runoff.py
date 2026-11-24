@@ -32,17 +32,84 @@ if __name__ == "__main__":
       raw_root_folder = r"I:\programming\runoff\raw_logger_files\\{site}"
       report_root_folder = r"I:\programming\runoff\daren_reported_runoff\\{site}"
 
-      comparison_args = raw_args = [(site, raw_root_folder, report_root_folder) for site in sites]
-      comparison_results = pool.starmap(auto_ro.automate_runoff_comparison, comparison_args)
+### automate comparison with Pool
+
+    #   comparison_args = raw_args = [(site, raw_root_folder, report_root_folder) for site in sites]
+    #   comparison_results = pool.starmap(auto_ro.automate_runoff_comparison, comparison_args)
+
+### automate runoff calculations with Pool
+
+      runoff_args = [(site, raw_root_folder) for site in sites]
+      runoff_results = pool.starmap(auto_ro.automate_runoff, runoff_args)
+
 
     comparisons = {site: [] for site in sites}
 
+    runoff = {site: [] for site in sites}
+
     daily_ro = []
+
+### runoff results for Merilynn
+
+    for site, comparison in zip(sites, runoff_results):
+          runoff[site] = comparison
+
+    for site in sites:
+        ro_df = runoff[site].copy() 
+
+        ro_df = ro_df.loc[:, ["site", "timestamp", "date", "sampling interval (min)", "s level (ft)",
+                            "discharge rate (cfs)",]]
+
+        ro_df["s runoff (mm)"] = c_ro.s_runoff_mm(ro_df["sampling interval (min)"], ro_df["discharge rate (cfs)"], site)
+        ro_df["s runoff (in)"] = ro_df["s runoff (mm)"] / 25.4
+
+        ro_df["timestamp"] = pd.to_datetime(ro_df["timestamp"], format = "mixed")
+        ro_df = ro_df.set_index("timestamp")
+        ro_df.index.name = "timestamp"
+
+        ro_daily_df = (
+            ro_df.groupby("site")[["s runoff (mm)", "s runoff (in)"]]
+            .resample("D")
+            .sum()
+            .reset_index()
+        )
+
+        ro_daily_df = ro_daily_df.loc[:, ["site", "timestamp", "s runoff (mm)", "s runoff (in)"]]
+        ro_daily_df = ro_daily_df.rename(columns = {
+            "timestamp" : "date",
+            "s runoff (mm)" : "runoff (mm)",
+            "s runoff (in)" : "runoff (in)"
+        })
+
+        # print(ro_daily_df)
+        
+        full_year = pd.date_range(start = "2020-01-01", end = "2025-12-31", freq = "D")
+
+        daily_2020_2025 = ro_daily_df[ro_daily_df["date"].between("2020-01-01", "2025-12-31")]
+        daily_2020_2025 = (
+            daily_2020_2025.set_index('date')
+            .reindex(full_year)
+            .rename_axis('date')
+            .reset_index()
+            .assign(site = site)
+        )
+        print(daily_2020_2025)
+        daily_ro.append(daily_2020_2025)
+
+
+### export Merilynn daily values to excel one wier per sheet
+       
+    # with pd.ExcelWriter(r"I:\programming\runoff\runoff_2020-2025.xlsx") as writer:
+    #   for i, ro in enumerate(daily_ro):
+    #       dataframe = ro
+    #       dataframe.to_excel(writer, sheet_name = sites[i], index = False)
+
+
 
 ### Comparison filters & plots
 
-    for site, comparison in zip(sites, comparison_results):
-      comparisons[site] = comparison
+    # for site, comparison in zip(sites, comparison_results):
+    #   comparisons[site] = comparison
 
       # if site not in l_sites:
       #   print(f"--- Filtered Data for Site with no l Q: {site} ---")
@@ -106,17 +173,17 @@ if __name__ == "__main__":
     #       ro_df = ro_df.set_index("timestamp")
     #       ro_df.index.name = "timestamp"
 
-    #       ro_daily = (
+    #       ro_daily_df = (
     #          ro_df.groupby("site")[["s runoff (mm)", "s runoff (in)", "l runoff (mm)", "l runoff (in)"]]
     #          .resample("D")
     #          .sum()
     #          .reset_index()
     #       )
 
-    #       daily_ro.append(ro_daily)
+    #       daily_ro.append(ro_daily_df)
 
           # print(site)
-          # print(ro_daily)
+          # print(ro_daily_df)
 
           # if site == "SW12":
           #    desired_date = comparisons[site][
@@ -127,66 +194,83 @@ if __name__ == "__main__":
 
   ### Count all level range parameters
 
-    lvl_checks = {
-        "SW12": [0.3, 0.6, 1.1, 2.99, 2.99],
-        "SW17": [0.3, 0.6, 1.5, 1.5],
-        "W1":   [0.399, 0.699, 0.699],
-        "W6":   [0.219, 0.219],
-        "W10":  [0.219, 0.219],
-        "W12":  [0.1, 0.5, 0.5],
-        "W13":  [0.1, 0.5, 0.5],
-        "Y2":   [0.65, 0.9, 0.9],
-        "Y6":   [0.249, 0.499, 0.499],
-        "Y8":   [0.219, 0.219],
-        "Y10":  [0.219, 0.219],
-        "Y13":  [0.2, 0.6, 0.6],
-        "Y14":  [0.6, 0.6]
-    }
+    # lvl_checks = {
+    #     "SW12": [0.3, 0.6, 1.1, 2.99, 2.99],
+    #     "SW17": [0.3, 0.6, 1.5, 1.5],
+    #     "W1":   [0.399, 0.699, 0.699],
+    #     "W6":   [0.219, 0.219],
+    #     "W10":  [0.219, 0.219],
+    #     "W12":  [0.1, 0.5, 0.5],
+    #     "W13":  [0.1, 0.5, 0.5],
+    #     "Y2":   [0.65, 0.9, 0.9],
+    #     "Y6":   [0.249, 0.499, 0.499],
+    #     "Y8":   [0.219, 0.219],
+    #     "Y10":  [0.219, 0.219],
+    #     "Y13":  [0.2, 0.6, 0.6],
+    #     "Y14":  [0.6, 0.6]
+    # }
 
-    for site in sites:
-        print(f"--- {site} ---")
+    # for site in sites:
+    #     print(f"--- {site} ---")
         
-        # Deduplicate columns once per site
-        df = comparisons[site].loc[:, ~comparisons[site].columns.duplicated()]
+    #     # Deduplicate columns once per site
+    #     df = comparisons[site].loc[:, ~comparisons[site].columns.duplicated()]
         
-        # Force "raw s level (ft)" to a single 1D Series (handles MultiIndex/sub-columns)
-        level_col = df["raw s level (ft)"]
-        if isinstance(level_col, pd.DataFrame):
-            level_col = level_col.iloc[:, 0]
+    #     # Force "raw s level (ft)" to a single 1D Series (handles MultiIndex/sub-columns)
+    #     level_col = df["raw s level (ft)"]
+    #     if isinstance(level_col, pd.DataFrame):
+    #         level_col = level_col.iloc[:, 0]
             
-        # Create sorted unique thresholds with -inf and +inf outer bounds
-        unique_thresholds = sorted(set(lvl_checks[site]))
-        bins = [-np.inf] + unique_thresholds + [np.inf]
+    #     # Create sorted unique thresholds with -inf and +inf outer bounds
+    #     unique_thresholds = sorted(set(lvl_checks[site]))
+    #     bins = [-np.inf] + unique_thresholds + [np.inf]
         
-        # 1. Count values in every bracket without double-counting endpoints [low, high)
-        for low, high in zip(bins, bins[1:]):
-            count = level_col.between(low, high, inclusive="left").sum()
-            print(f"  Range [{low}, {high}): {count} values")
+    #     # 1. Count values in every bracket without double-counting endpoints [low, high)
+    #     for low, high in zip(bins, bins[1:]):
+    #         count = level_col.between(low, high, inclusive="left").sum()
+    #         print(f"  Range [{low}, {high}): {count} values")
             
-        # 2. Check l_sites and print flow comparison stats
-        if site not in l_sites:
-            print(f"{site} No l well")
-        else:
-            flow1 = df["daren flow (cfs)"].iloc[:, 0] if isinstance(df["daren flow (cfs)"], pd.DataFrame) else df["daren flow (cfs)"]
-            flow2 = df["raw l discharge rate (cfs)"].iloc[:, 0] if isinstance(df["raw l discharge rate (cfs)"], pd.DataFrame) else df["raw l discharge rate (cfs)"]
+    #     # 2. Check l_sites and print flow comparison stats
+    #     if site not in l_sites:
+    #         print(f"{site} No l well")
+    #     else:
+    #         flow1 = df["daren flow (cfs)"].iloc[:, 0] if isinstance(df["daren flow (cfs)"], pd.DataFrame) else df["daren flow (cfs)"]
+    #         flow2 = df["raw l discharge rate (cfs)"].iloc[:, 0] if isinstance(df["raw l discharge rate (cfs)"], pd.DataFrame) else df["raw l discharge rate (cfs)"]
             
-            total = (flow1.astype(float) != 0).sum()
-            l_q_count = (flow1.astype(float) == flow2.astype(float)).sum()
-            percent = (l_q_count / total) * 100
-            print(f"{site} # of l well calculations: {l_q_count} out of {total}, {percent:.2f}%")
+    #         total = (flow1.astype(float) < 0.1).sum()
+    #         l_q_count = (flow1.astype(float) == flow2.astype(float)).sum()
+    #         percent = (l_q_count / total) * 100
+    #         print(f"{site} # of l well calculations: {l_q_count} out of {total}, {percent:.2f}%")
 
 ### Print Individual Wiers and Dates
+    # wier = "SW12"
+    # target_dates = ["2007-1-13", "2007-3-13", "2007-5-1", "2007-5-2", "2007-5-26", "2007-5-27", "2007-7-13",
+    #                 "2009-10-26",
+    #                 "2012-3-20",
+    #                 "2013-10-26",
+    #                 "2016-3-9",
+    #                 "2019-4-24", "2019-5-2", "2019-5-8"]
+    
+    # df = comparisons[wier].loc[:, ~comparisons[wier].columns.duplicated()]
+    # for d in target_dates:
+    #   filtered = df[
+    #       (df["date"] == d) & 
+    #       (df["daren flow (cfs)"].astype(float) != df["raw s discharge rate (cfs)"].astype(float))
+    #   ]
+    #   print(d)
+    #   print(filtered)
 
-    print(comparisons["SW12"][comparisons["SW12"]["date"] == "2016-5-17"])
 
 
-
-
+### export daily values to excel one wier per sheet
        
     # with pd.ExcelWriter(r"I:\programming\runoff\raw_logger_files\daily_s_l_runoff.xlsx") as writer:
     #   for i, ro in enumerate(daily_ro):
     #       dataframe = ro
     #       dataframe.to_excel(writer, sheet_name = sites[i], index = False)
+
+
+### merge comparisons, not needed?
 
 
 #          merged_dat = merges[site]
