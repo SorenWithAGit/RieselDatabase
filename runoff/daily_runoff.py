@@ -12,9 +12,9 @@ web_daily = []
 comparison = []
 
 for site in sites:
-      ro = pd.read_excel(r"I:\programming\runoff\raw_logger_files\daily_s_l_runoff.xlsx", sheet_name = site)
+      ro = pd.read_excel(r"I:\programming\runoff\daily\daily_s_l_runoff.xlsx", sheet_name = site)
       ro = ro.rename(columns = {"timestamp" : "date"})
-      daily_web_ro = pd.read_excel(r"I:\programming\runoff\raw_logger_files\web_runoff_2006-2019.xlsx", sheet_name = site)
+      daily_web_ro = pd.read_excel(r"I:\programming\runoff\daily\daren_runoff_2006-2019.xlsx", sheet_name = site)
       daily_ro.append(ro)
       web_daily.append(daily_web_ro)
       merged_dat = pd.merge(
@@ -35,13 +35,17 @@ for s, df in enumerate(daily_ro):
     # print(df)
     # print(web_daily[s])
     comp = comparison[s]
+    comp["s runoff (in)"] = comp["s runoff (in)"].round(4)
     ratio = comp["s runoff (in)"] / comp["runoff (in)"]
     comp["s ro / ro"] = ratio
+    comp["s ro / ro"] = comp["s ro / ro"].round(2)
     comp["ratio s scale"] = (comp["s ro / ro"] - 1) * comp["s runoff (in)"]
+    comp["ratio s scale"] = comp["ratio s scale"].round(2)
     comp["ratio ro scale"] = (comp["s ro / ro"] - 1) * comp["runoff (in)"]
-    comp[">0.95 & <1.05"] = ratio.where(ratio.between(0.95, 1.05))
-    comp["<0.95"] = ratio.where(ratio < 0.95)
-    comp[">1.05"] = ratio.where(ratio > 1.05)
+    comp["ratio ro scale"] = comp["ratio ro scale"].round(2)
+    comp[">0.95 & <1.05"] = ratio.where(ratio.between(0.95, 1.05)).round(2)
+    comp["<0.95"] = ratio.where(ratio < 0.95).round(2)
+    comp[">1.05"] = ratio.where(ratio > 1.05).round(2)
     print(comp)
 
 
@@ -73,7 +77,7 @@ for s, df in enumerate(daily_ro):
     # else:
     #     plt.show()
 
-# with pd.ExcelWriter(r"I:\programming\runoff\raw_logger_files\daily_runoff_comparison.xlsx") as writer:
-#     for i, ro in enumerate(comparison):
-#         dataframe = ro
-#         dataframe.to_excel(writer, sheet_name = sites[i], index = False)
+with pd.ExcelWriter(r"I:\programming\runoff\daily\daily_runoff_comparison2.xlsx") as writer:
+    for i, ro in enumerate(comparison):
+        dataframe = ro
+        dataframe.to_excel(writer, sheet_name = sites[i], index = False)

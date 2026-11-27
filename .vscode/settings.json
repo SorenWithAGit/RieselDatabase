@@ -4,5 +4,6 @@
     },
     "python.analysis.extraPaths": [
         "I:\\programming\\python\\riesel_DB"
-    ]
+    ],
+    "python.terminal.useEnvFile": true
 }
